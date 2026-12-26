@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fruits - Play</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+
+  /* Stone counter */
+  body {
+    background:
+      radial-gradient(rgba(255,255,255,.12) 1px, transparent 1.5px) 0 0 / 17px 17px,
+      radial-gradient(rgba(0,0,0,.4) 1px, transparent 2px) 7px 9px / 23px 23px,
+      #3b4245;
+  }
+
+  /* Chopping board */
+  .board {
+    position: fixed;
+    top: max(76px, calc(env(safe-area-inset-top) + 68px));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 4vw; right: 4vw;
+    border-radius: 36px;
+    background:
+      repeating-linear-gradient(2deg, transparent 0 13px, rgba(150,95,40,.16) 13px 15px, transparent 15px 31px),
+      repeating-linear-gradient(0deg, #e8bd7e 0 70px, #dfae6c 70px 140px, #edc78d 140px 210px);
+    box-shadow: inset 0 0 0 4px rgba(255,240,205,.6), inset 0 0 50px rgba(130,75,25,.35),
+                0 10px 0 #a9743d, 0 22px 30px rgba(0,0,0,.55);
+  }
+
+  /* Juice groove */
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 22px;
+    border-radius: 22px;
+    border: 9px solid rgba(146,92,42,.45);
+    box-shadow: inset 0 3px 4px rgba(90,50,15,.45), 0 2px 0 rgba(255,235,195,.7);
+  }
+
+  /* Gameplay area, inside the groove */
+  #gameArea { position: absolute; inset: 40px; overflow: hidden; }
+
+  .home {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top)); left: 4vw;
+    padding: 10px 20px;
+    border: 3px solid #4a2405;
+    border-radius: 999px;
+    background: #ffd52e;
+    color: #4a2405;
+    font: bold 1rem "Trebuchet MS", sans-serif;
+    text-decoration: none;
+  }
+
+  /* Game: scoreboards, buttons and panels */
+  #gameArea canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  body { -webkit-user-select: none; user-select: none; font-family: "Trebuchet MS", sans-serif; }
+  .boards { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 4vw; display: flex; gap: 8px; align-items: center; }
+  .scorebox { min-width: 76px; padding: 4px 12px; text-align: center; border: 3px solid #4a2405; border-radius: 14px; background: #ffd52e; color: #4a2405; font-weight: bold; }
+  .scorebox small { display: block; font-size: .65rem; white-space: nowrap; }
+  .scorebox span { display: block; font-size: 1.35rem; line-height: 1.1; }
+  #misses { color: #ff5266; font-size: 1.2rem; white-space: nowrap; }
+  .btn { padding: 8px 16px; border: 3px solid #4a2405; border-radius: 999px; background: #ffd52e; color: #4a2405; font: bold 1rem "Trebuchet MS", sans-serif; cursor: pointer; text-decoration: none; display: inline-block; margin: 4px; }
+  .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; overflow: auto; padding: 8px; background: rgba(40,15,0,.55); color: #fff; text-align: center; }
+  .screen.show { display: flex; }
+  .panel { margin: auto; }
+  #final { font-size: 3rem; font-weight: bold; }
+  #newBest { min-height: 1.4em; font-weight: bold; color: #ffd52e; }
+  #top { list-style-position: inside; margin: 4px 0 8px; }
+  @media (max-width: 480px) { .home { padding: 8px 12px; } .boards { gap: 4px; } .scorebox { min-width: 58px; padding: 3px 6px; } #misses { font-size: .9rem; } #pauseBtn { padding: 6px 9px; margin: 0; } }
+</style>
+</head>
+<body>
+
+<!-- Put your gameplay elements inside #gameArea -->
+<main class="board">
+  <div id="gameArea">
+    <canvas id="game"></canvas>
+    <div id="paused" class="screen"><div class="panel">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="btn">Resume</button><button class="restartBtn btn">Restart</button><br>
+      <button id="soundBtn" class="btn"></button><button id="musicBtn" class="btn"></button>
+    </div></div>
+    <div id="over" class="screen"><div class="panel">
+      <h2 id="overTitle">Game Over</h2>
+      <div id="final">0</div>
+      <div id="newBest"></div>
+      <h3>High Scores</h3>
+      <ol id="top"></ol>
+      <button class="restartBtn btn">Play Again</button><a class="btn" href="homepage.html">Home</a>
+    </div></div>
+  </div>
+</main>
+
+<a class="home" href="homepage.html">Home</a>
+
+<div class="boards">
+  <div id="misses"></div>
+  <div class="scorebox"><small>SCORE</small><span id="score">0</span></div>
+  <div class="scorebox"><small>HIGH SCORE</small><span id="best">0</span></div>
+  <button id="pauseBtn" class="btn" aria-label="Pause">❚❚</button>
+</div>
+
+<script src="../js/sound_data.js"></script>
+<script src="../js/physics.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/effects.js"></script>
+<script src="../js/fruit.js"></script>
+<script src="../js/bomb.js"></script>
+<script src="../js/slicing.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/game.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/main.js"></script>
+
+
+</body>
+</html>

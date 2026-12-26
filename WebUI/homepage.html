@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABORTIONIST</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+
+  /* Wooden wall: plank seams on top of grain on top of plank colours */
+  .wall {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 116px, #2b1606 116px 120px, rgba(255,220,160,.25) 120px 122px, transparent 122px 123px),
+      repeating-linear-gradient(91deg, transparent 0 9px, rgba(60,28,8,.22) 9px 11px, transparent 11px 23px),
+      repeating-linear-gradient(90deg, #8a4f22 0 123px, #9b5d2a 123px 246px, #7c451d 246px 369px);
+  }
+
+  main {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    gap: 16px;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    box-shadow: inset 0 0 120px rgba(0,0,0,.6);
+  }
+
+  header { text-align: center; }
+  h1 {
+    font: 400 clamp(3.5rem, 14vw, 8rem)/1 "Luckiest Guy", Impact, "Arial Black", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #ffd52e;
+    -webkit-text-stroke: 3px #4a2405;
+    paint-order: stroke fill;
+    text-shadow: 0 6px 0 #4a2405, 0 10px 14px rgba(0,0,0,.5);
+  }
+  header p {
+    margin-top: 14px;
+    font: 500 clamp(.9rem, 3.5vw, 1.15rem) "Fredoka", "Trebuchet MS", sans-serif;
+    color: #fff3d6;
+    text-shadow: 0 2px 3px #2b1606;
+  }
+
+  .art {
+    width: 100%;
+    max-width: 1000px;
+    min-height: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .art img {
+    width: 40%;
+    max-width: 300px;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 8px rgba(0,0,0,.45));
+  }
+  .art img.missing { font: 14px sans-serif; color: #fff3d6; border: 2px dashed #fff3d6; padding: 24px 8px; filter: none; }
+
+    .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    z-index: 1;
+    width: clamp(96px, 24vw, 128px);
+    height: clamp(96px, 24vw, 128px);
+    border-radius: 50%;
+    border: 6px solid #4a2405;
+    background: radial-gradient(circle at 35% 30%, #ffe97a, #ffc400 55%, #e08a00);
+    box-shadow: 0 8px 0 #4a2405, 0 14px 20px rgba(0,0,0,.5);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .play svg { width: 46%; margin-left: 8%; fill: #4a2405; }
+  .play:hover { transform: translateY(-2px); }
+  .play:active { transform: translateY(6px); box-shadow: 0 2px 0 #4a2405, 0 5px 8px rgba(0,0,0,.5); }
+  .play:focus-visible, .back:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
+
+  /* Gameplay screen */
+  #game {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 20px;
+    color: #ffd52e;
+    font: 400 2.5rem "Luckiest Guy", Impact, sans-serif;
+    text-shadow: 0 4px 0 #4a2405;
+  }
+  #game[hidden] { display: none; }
+  .back {
+    font: 500 1rem "Fredoka", sans-serif;
+    padding: 10px 24px;
+    border-radius: 999px;
+    border: 3px solid #4a2405;
+    background: #ffd52e;
+    color: #4a2405;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<main id="home" class="wall">
+  <header>
+    <h1>ABORTIONIST</h1>
+    <p>ABORTION IS NOT A GAME, BUT THIS IS</p>
+  </header>
+
+  <div class="art">
+    <img src="potatosack.png" alt="potatosack">
+    <img src="potato.png" alt="potato">
+  </div>
+
+  <button class="play" id="playBtn" aria-label="Play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>
+  </button>
+</main>
+
+<script>
+  document.getElementById('playBtn').addEventListener('click', () => {
+    window.location.href = 'background.html';
+  });
+
+  // If a .png isn't found, try .jpg and .webp before showing a placeholder
+  document.querySelectorAll('.art img').forEach(img => {
+    const formats = ['jpg', 'jpeg', 'webp'];
+    const tryNext = () => {
+      const ext = formats.shift();
+      if (ext) img.src = img.alt + '.' + ext;
+      else img.classList.add('missing');
+    };
+    img.addEventListener('error', tryNext);
+    if (img.complete && !img.naturalWidth) tryNext();
+  });
+</script>
+</body>
+</html>
